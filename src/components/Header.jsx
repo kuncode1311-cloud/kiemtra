@@ -2,7 +2,7 @@ import { Search, X } from 'lucide-react';
 import { currentUser } from '../data/posts';
 import trikunLogo from '../assets/trikun-logo.svg';
 
-// Thanh đầu trang: Logo Trikun - Ô tìm kiếm trực tiếp - Thẻ sinh viên
+// Thanh đầu trang: Logo, ô tìm kiếm (gửi từ khóa lên App) và thẻ sinh viên
 function Header({ tuKhoa, onDoiTuKhoa, scrollProgress }) {
   return (
     <header className="tk-header">

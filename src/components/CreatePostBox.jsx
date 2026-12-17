@@ -4,6 +4,7 @@ import { currentUser } from '../data/posts';
 
 const MAX_IMAGE_SIZE = 1024 * 1024; // 1 MB, phù hợp với bộ nhớ trình duyệt
 
+// Hộp đăng bài mới (nhập chữ + chọn ảnh từ máy hoặc dán link ảnh)
 function CreatePostBox({ onCreatePost }) {
   const [open, setOpen] = useState(false);
   const [content, setContent] = useState('');
@@ -15,6 +16,7 @@ function CreatePostBox({ onCreatePost }) {
   const fileInput = useRef(null);
   const readId = useRef(0);
 
+  // Xóa ảnh đang chọn và trạng thái lỗi
   function clearImage() {
     readId.current += 1;
     setImage('');
@@ -25,6 +27,7 @@ function CreatePostBox({ onCreatePost }) {
     if (fileInput.current) fileInput.current.value = '';
   }
 
+  // Chọn ảnh từ máy (kiểm tra định dạng ảnh và <= 1 MB)
   function chooseFile(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -54,6 +57,7 @@ function CreatePostBox({ onCreatePost }) {
     reader.readAsDataURL(file);
   }
 
+  // Dán link ảnh (kiểm tra http:// hoặc https://)
   function changeUrl(value) {
     clearImage();
     setImageUrl(value);
@@ -68,6 +72,7 @@ function CreatePostBox({ onCreatePost }) {
     }
   }
 
+  // Gửi bài lên App nếu hợp lệ, rồi xóa trắng và đóng form
   function submit(event) {
     event.preventDefault();
     if ((!content.trim() && !image) || error || previewError || loading) return;

@@ -1,6 +1,6 @@
-// Các hàm hỗ trợ cho phần bình luận mẫu
+// Các hàm đệ quy hỗ trợ cây bình luận nhiều cấp
 
-// Đếm tổng số bình luận (tính cả các phản hồi con bên trong)
+// Đếm tổng số bình luận (tính cả phản hồi con)
 export function countAllComments(comments = []) {
   return comments.reduce(
     (tong, item) => tong + 1 + countAllComments(item.replies || []),
@@ -8,7 +8,7 @@ export function countAllComments(comments = []) {
   );
 }
 
-// Tăng lượt thích / cảm xúc cho một bình luận bất kỳ (cập nhật bất biến)
+// Bật/tắt/đổi cảm xúc cho bình luận theo targetId (cập nhật bất biến)
 export function reactInCommentTree(comments, targetId, reactionId = 'like') {
   return comments.map((comment) => {
     if (comment.id === targetId) {

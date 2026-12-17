@@ -10,9 +10,10 @@ import Footer from './components/Footer';
 import { currentUser, initialPosts } from './data/posts';
 import { countAllComments, reactInCommentTree } from './utils/commentHelpers';
 
+// Khóa lưu danh sách bài viết trong localStorage
 const STORAGE_KEY = 'kiemtra_social_posts_v1';
 
-// Đọc trạng thái cảm xúc đã lưu trong localStorage (nếu chưa có thì dùng 5 bài mẫu)
+// Đọc bài viết từ localStorage, nếu chưa có hoặc lỗi thì dùng 5 bài mẫu
 function layBaiVietTuStorage() {
   try {
     const duLieuLuu = localStorage.getItem(STORAGE_KEY);
@@ -27,23 +28,21 @@ function layBaiVietTuStorage() {
 }
 
 function App() {
-  // State chính chuẩn Buổi 5: 5 bài viết, ẩn/hiện bảng tin và từ khóa tìm kiếm
+  // State chính: danh sách bài viết, ẩn/hiện bảng tin, từ khóa tìm kiếm
   const [posts, setPosts] = useState(layBaiVietTuStorage);
   const [showFeed, setShowFeed] = useState(true);
   const [tuKhoa, setTuKhoa] = useState('');
 
-  // State hiệu ứng cuộn trang
+  // State cuộn trang: thanh tiến trình (0 → 1) và nút lên đầu trang (> 380px)
   const [scrollProgress, setScrollProgress] = useState(0);
   const [hienLenDau, setHienLenDau] = useState(false);
-
-
 
   // Đồng bộ tiêu đề tab trình duyệt bằng useEffect theo số lượng bài viết
   useEffect(() => {
     document.title = `Trikun Social - ${posts.length} bài viết`;
   }, [posts.length]);
 
-  // Tự động lưu trạng thái lượt thích xuống localStorage
+  // Tự động lưu posts vào localStorage mỗi khi thay đổi
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
@@ -69,7 +68,7 @@ function App() {
     return () => window.removeEventListener('scroll', khiCuonTrang);
   }, []);
 
-  // Tăng lượt thích / cảm xúc cho bài viết (cộng dồn bất biến giống mẫu Buổi 5)
+  // Thả/bỏ/đổi cảm xúc bài viết (chưa có → +1 | bấm lại → -1 | đổi loại khác → giữ nguyên)
   function handleLike(id, reactionId = 'like') {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
@@ -85,7 +84,7 @@ function App() {
     );
   }
 
-  // Tăng lượt thích / cảm xúc cho bình luận mẫu
+  // Thả/bỏ/đổi cảm xúc cho bình luận (đệ quy qua reactInCommentTree)
   function handleLikeComment(postId, commentId, reactionId) {
     setPosts((prevPosts) =>
       prevPosts.map((post) =>
@@ -103,7 +102,7 @@ function App() {
     );
   }
 
-  // Tạo mảng mới để React cập nhật giao diện sau khi thêm hoặc xóa.
+  // Thêm bài mới lên đầu danh sách (trả về false nếu localStorage đầy)
   function handleCreatePost(content, image) {
     const post = { id: crypto.randomUUID(), author: currentUser.name, avatar: currentUser.avatar,
       time: 'Vừa xong', privacy: 'public', content, images: image ? [image] : [],
@@ -121,6 +120,7 @@ function App() {
     return true;
   }
 
+  // Thêm bình luận mới vào cuối danh sách bình luận của bài postId
   function handleAddComment(postId, content) {
     const comment = { id: crypto.randomUUID(), author: currentUser.name, avatar: currentUser.avatar,
       content, time: 'Vừa xong', likes: 0, liked: false, replies: [] };
@@ -128,13 +128,14 @@ function App() {
       ? { ...post, comments: [...post.comments, comment] } : post));
   }
 
+  // Xóa bài viết sau khi xác nhận
   function handleDeletePost(id) {
     if (window.confirm('Bạn có chắc muốn xóa bài viết này?')) {
       setPosts((prev) => prev.filter((post) => post.id !== id));
     }
   }
 
-  // Lọc bài viết trực tiếp theo từ khóa
+  // Lọc bài viết theo tên tác giả hoặc nội dung
   const danhSachHienThi = posts.filter((post) => {
     const kw = tuKhoa.trim().toLowerCase();
     if (!kw) return true;
@@ -144,6 +145,7 @@ function App() {
     );
   });
 
+  // Tổng lượt thích và tổng bình luận cho LeftSidebar
   const tongLuotThich = posts.reduce((tong, post) => tong + post.likes, 0);
   const tongBinhLuan = posts.reduce(
     (tong, post) => tong + countAllComments(post.comments),
@@ -169,7 +171,7 @@ function App() {
           {/* Dải khoảnh khắc nổi bật */}
           <StoryBar />
 
-          {/* Thanh đăng bài tạm khóa (chưa triển khai ở Buổi 5) */}
+          {/* Hộp đăng bài mới */}
           <CreatePostBox onCreatePost={handleCreatePost} />
 
           {/* Thanh tiêu đề bảng tin + nút Ẩn / Hiện bảng tin */}
@@ -196,7 +198,7 @@ function App() {
             </button>
           </div>
 
-          {/* Ẩn / hiện NewsFeed theo state showFeed */}
+          {/* Ẩn / hiện bảng tin theo state showFeed */}
           {showFeed ? (
             <NewsFeed
               posts={danhSachHienThi}

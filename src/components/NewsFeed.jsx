@@ -1,6 +1,6 @@
 import PostCard from './PostCard';
 
-// Component danh sách bài viết (News Feed) chuẩn Buổi 5
+// Danh sách bài viết: hiển thị các PostCard và chuyển tiếp hàm xử lý từ App xuống
 function NewsFeed({ posts, onLike, onLikeComment, onAddComment, onDeletePost }) {
   if (posts.length === 0) {
     return (

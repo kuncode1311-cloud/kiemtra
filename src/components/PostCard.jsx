@@ -20,7 +20,7 @@ function hienThiNoiDung(text) {
   );
 }
 
-// Component thẻ bài viết (tái sử dụng bằng map, bấm Bình luận để xem các bình luận mẫu)
+// Thẻ hiển thị 1 bài viết (tác giả, nội dung, ảnh, cảm xúc và bình luận)
 function PostCard({ post, onLike, onLikeComment, onAddComment, onDeletePost }) {
 
   const [moBinhLuan, setMoBinhLuan] = useState(false);
@@ -98,6 +98,7 @@ function PostCard({ post, onLike, onLikeComment, onAddComment, onDeletePost }) {
           </div>
         </div>
 
+        {/* Bài do mình tạo (isOwn) thì hiện nút Xóa bài */}
         {post.isOwn ? <button type="button" className="tk-delete-post" onClick={() => onDeletePost(post.id)}>Xóa bài</button> : post.badge && <span className="fb-post-badge">{post.badge}</span>}
       </div>
 
@@ -135,6 +136,7 @@ function PostCard({ post, onLike, onLikeComment, onAddComment, onDeletePost }) {
 
       {/* Thanh 2 nút: Cảm xúc (7 loại) & Xem/ẩn bình luận */}
       <div className="fb-post-actions">
+        {/* Bước 2 bấm Thích: gắn thêm post.id rồi gọi onLike lên App */}
         <ReactionButton
           currentReaction={camXucHienTai}
           onReact={(reactionId) => onLike(post.id, reactionId)}
@@ -150,7 +152,7 @@ function PostCard({ post, onLike, onLikeComment, onAddComment, onDeletePost }) {
         </button>
       </div>
 
-      {/* Khu vực xem bình luận mẫu + ô nhập bình luận tạm khóa (disabled) */}
+      {/* Khu vực bình luận: chỉ hiện khi moBinhLuan = true */}
       {moBinhLuan && (
         <div className="fb-comment-section">
           {post.comments.length > 0 ? (
@@ -168,6 +170,7 @@ function PostCard({ post, onLike, onLikeComment, onAddComment, onDeletePost }) {
             <p className="fb-comment-empty">Chưa có bình luận nào cho bài viết này.</p>
           )}
 
+          {/* Form gửi bình luận: kiểm tra rỗng rồi báo lên App */}
           <form className="fb-comment-composer" style={{ marginTop: 12 }} onSubmit={(event) => {
             event.preventDefault();
             const content = noiDungBinhLuan.trim();
